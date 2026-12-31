@@ -4,6 +4,7 @@ import br.com.kakyz.domain.enums.Origem;
 import br.com.kakyz.erros.LancarArgumentoInvalidoException;
 
 public class Aplicativo {
+    
     private String nome;
     private String url;
     private Origem origem;

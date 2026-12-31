@@ -2,6 +2,7 @@ package br.com.kakyz.presentation;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 import br.com.kakyz.domain.Aplicativo;
@@ -50,7 +51,8 @@ public class Menu {
             System.out.println("1 | Cadastrar Aplicativo");
             System.out.println("2 | Listar Aplicativos");
             System.out.println("3 | Remover Aplicativo");
-            System.out.println("4 | Sair");
+            System.out.println("4 | Baixar Aplicativo");
+            System.out.println("5 | Sair");
             System.out.println("============================");
             System.out.print("> ");
 
@@ -85,6 +87,24 @@ public class Menu {
 
                     case 4 -> {
                         try {
+
+                            limpar();
+                            Optional<Aplicativo> selecionado = selecionarAplicativo();
+                            limpar();
+                            selecionado.ifPresent(aplicativo ->
+                                System.out.printf("%s aplicativo selecionado com sucesso", aplicativo.getNome())
+                            );
+                            Thread.sleep(2000);
+                        
+                        } catch (InterruptedException erro) {
+                            Thread.currentThread().interrupt();
+                            System.out.println("A espera não pode ser feita");
+                        }
+
+                    }
+
+                    case 5 -> {
+                        try {
                             limpar();
                             System.out.println("Saindo...");
                             Thread.sleep(1000);
@@ -116,7 +136,7 @@ public class Menu {
                 continue;
             }
 
-        } while (opcao != 4);
+        } while (opcao != 5);
     }
 
     private void listar() {
@@ -130,15 +150,14 @@ public class Menu {
                 Thread.sleep(2000);
 
             } else {
-                for (Aplicativo aplicativo : aplicativos) {
-                    System.out.printf(
-                        "%s | %s | %s | %s%n",
+                aplicativos.forEach(aplicativo ->
+                    System.out.printf("%s | %s | %s | %s%n",
                         aplicativo.getNome(),
                         aplicativo.getOrigem(),
                         aplicativo.getUrl(),
                         aplicativo.getDominio()
-                    );
-                }
+                    )
+                );
 
                 Thread.sleep(2000);
             }
@@ -201,15 +220,15 @@ public class Menu {
                 } else {
                     limpar();
 
-                    for (Aplicativo aplicativo : aplicativos) {
+                    aplicativos.forEach(aplicativo ->
                         System.out.printf(
                             "%s | %s | %s | %s%n",
                             aplicativo.getNome(),
                             aplicativo.getOrigem(),
                             aplicativo.getUrl(),
                             aplicativo.getDominio()
-                        );
-                    }
+                        )
+                    );
 
                     System.out.println("");
                     System.out.println("Digite o dominio do aplicativo que deseja remover (0 = sair)");
@@ -239,6 +258,54 @@ public class Menu {
                 aguardarEnter();
             }
         }
+    }
+
+    private Optional<Aplicativo> selecionarAplicativo() {
+        List<Aplicativo> aplicativos = aplicativoService.listar();
+        int i = 1;
+
+        try {
+            if (aplicativos.isEmpty()) {
+                System.out.println("A lista esta vazia");
+                Thread.sleep(2000);
+                return Optional.empty();
+                
+            } else {
+                for (Aplicativo aplicativo : aplicativos) {
+                    System.out.printf("%d | %s%n", i, aplicativo.getNome());
+                    i++;
+                } 
+            }
+
+            System.out.printf("%nSelecione o aplicativo (número):");
+            if (entrada.hasNextInt()) {
+                
+                int indice = entrada.nextInt();
+                entrada.nextLine();
+
+                if (indice > 0 && indice <= aplicativos.size()) {
+                    return Optional.of(aplicativos.get(indice - 1));
+
+                } else {
+                    System.out.println("[ERROR] O indice esta fora do range da List");
+                    return Optional.empty();
+                }
+
+                
+
+            } else {
+                entrada.nextLine();
+                System.out.println("[ERROR] O indice deve ser um numero positivo");
+                return Optional.empty();
+            }
+
+        } catch ( InterruptedException erro) {
+            Thread.currentThread().interrupt();
+            System.out.println("A espera não pode ser feita");
+        }
+        
+        return Optional.empty();
+            
     }
 
     private void aguardarEnter() {
